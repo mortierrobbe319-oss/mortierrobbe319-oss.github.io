@@ -706,17 +706,19 @@ function pullTips(manual){
     rememberTips(reg);renderTips();if(manual)toast('Tips gevonden!');
   }).catch(function(){if(manual)toast('Geen verbinding. Probeer het later opnieuw.');});
 }
-function syncOwn(){
-  var n=curName,el=$('#shAuto'),box=$('#shBackup');
+function syncOwn(tries){
+  tries=tries||0;var n=curName,el=$('#shAuto'),box=$('#shBackup');
   if(!myReg||n!==me)return;
-  var done=function(ok){if(n!==curName)return;box.open=!ok;
+  var finish=function(ok){if(n!==curName)return;
+    if(!ok&&tries<2){setTimeout(function(){if(n===curName)syncOwn(tries+1);},1500);return;}
+    box.open=!ok;
     el.textContent=ok?'✓ Je tips zijn doorgegeven. Alleen wie jou getrokken heeft kan ze lezen. Je hoeft niets meer te doen.'
       :'Automatisch doorgeven lukte niet. Zet de code hieronder in de groepsapp, dan ziet jouw Secret Santa je tips.';};
-  el.textContent='Je tips worden doorgegeven…';
+  if(!tries)el.textContent='Je tips worden doorgegeven…';
   getReg(n).catch(function(){return '';}).then(function(r){
     if(r===myReg)return true;
     return putReg(n,myReg).then(function(){return getReg(n);}).then(function(r2){return r2===myReg;});
-  }).then(done,function(){done(false);});
+  }).then(finish,function(){finish(false);});
 }
 function adoptOwn(){
   var n=curName;if(myReg||n!==me)return;
