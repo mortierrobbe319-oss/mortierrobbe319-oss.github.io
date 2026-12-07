@@ -374,6 +374,7 @@ details[open] summary{margin-bottom:6px}
       <div id="shHave">
         <h3>Jouw tips</h3>
         <p class="small" id="shAuto" style="margin:0 0 4px">Je tips worden doorgegeven…</p>
+        <button class="btn ghost ink full" type="button" id="shAgain" hidden style="margin-top:10px">Opnieuw proberen</button>
         <details id="shBackup">
           <summary>Lukt het niet? Gebruik de groepsapp</summary>
           <p class="small" style="margin:8px 0 0">Zet deze code in de groepsapp. Iedereen ziet de code, maar alleen jouw Secret Santa leest wat erin staat.</p>
@@ -677,11 +678,12 @@ function renderTips(){
 /* kleine gratis online opslag (zonder account): alleen de versleutelde tips-code staat erin */
 var KV='https://keyvalue.immanuel.co/api/KeyVal/',KV_APP='hi61x9y9',KV_CH=180,KV_ON=!window.claude;
 function kvKey(n,s){return 'santa26-'+n+'-'+s;}
+function kvRetry(fn,n){return fn().catch(function(e){if(n<=0)throw e;return new Promise(function(r){setTimeout(r,450);}).then(function(){return kvRetry(fn,n-1);});});}
 function kvGet(k){if(!KV_ON)return Promise.reject(new Error('uit'));
-  return fetch(KV+'GetValue/'+KV_APP+'/'+k).then(function(r){if(!r.ok)throw new Error('http');return r.text();})
+  return kvRetry(function(){return fetch(KV+'GetValue/'+KV_APP+'/'+k).then(function(r){if(!r.ok)throw new Error('http');return r.text();});},3)
     .then(function(t){var v=JSON.parse(t);return typeof v==='string'?v:'';});}
 function kvSet(k,v){if(!KV_ON)return Promise.reject(new Error('uit'));
-  return fetch(KV+'UpdateValue/'+KV_APP+'/'+k+'/'+v,{method:'POST'}).then(function(r){if(!r.ok)throw new Error('http');});}
+  return kvRetry(function(){return fetch(KV+'UpdateValue/'+KV_APP+'/'+k+'/'+v,{method:'POST'}).then(function(r){if(!r.ok)throw new Error('http');});},3);}
 function putReg(name,reg){
   var parts=[];for(var i=0;i<reg.length;i+=KV_CH)parts.push(reg.slice(i,i+KV_CH));
   var chain=Promise.resolve();
@@ -710,11 +712,11 @@ function syncOwn(tries){
   tries=tries||0;var n=curName,el=$('#shAuto'),box=$('#shBackup');
   if(!myReg||n!==me)return;
   var finish=function(ok){if(n!==curName)return;
-    if(!ok&&tries<2){setTimeout(function(){if(n===curName)syncOwn(tries+1);},1500);return;}
-    box.open=!ok;
+    if(!ok&&tries<2){setTimeout(function(){if(n===curName)syncOwn(tries+1);},2000);return;}
+    box.open=!ok;$('#shAgain').hidden=ok;
     el.textContent=ok?'✓ Je tips zijn doorgegeven. Alleen wie jou getrokken heeft kan ze lezen. Je hoeft niets meer te doen.'
       :'Automatisch doorgeven lukte niet. Zet de code hieronder in de groepsapp, dan ziet jouw Secret Santa je tips.';};
-  if(!tries)el.textContent='Je tips worden doorgegeven…';
+  if(!tries){el.textContent='Je tips worden doorgegeven…';$('#shAgain').hidden=true;}
   getReg(n).catch(function(){return '';}).then(function(r){
     if(r===myReg)return true;
     return putReg(n,myReg).then(function(){return getReg(n);}).then(function(r2){return r2===myReg;});
@@ -749,6 +751,7 @@ function openGift(){
 gift.addEventListener('click',openGift);
 $('#rvClose').addEventListener('click',function(){closeGift();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});});
 $('#rvRetry').addEventListener('click',function(){pullTips(true);});
+$('#shAgain').addEventListener('click',function(){syncOwn(0);});
 $('#shCopy').addEventListener('click',function(){copyText(tipsMessage(curName,myReg,pageUrl),'Gekopieerd. Plak het in de groepsapp.');});
 $('#rvFind').addEventListener('click',function(){
   var txt=$('#rvPaste').value,err=$('#rvPasteErr'),r=parseRegs(txt);
