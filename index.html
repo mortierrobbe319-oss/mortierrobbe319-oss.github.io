@@ -317,7 +317,12 @@ fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}
 .budgetline strong{color:var(--gold);font-style:normal}
 #rvNoTips{margin-top:14px;text-align:left}
 #rvNoTips textarea{margin-top:6px}
+#rvRetry{margin-top:12px}
+#shAuto{font-size:1rem}
 #shareCard h3{margin-top:0}
+details summary{cursor:pointer;margin-top:12px;color:var(--green,#1f4a30);font-weight:700;list-style:none;text-align:center;font-size:.98rem;text-decoration:underline;text-underline-offset:3px}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:6px}
 </style>
 <section id="v-reveal" class="view" hidden aria-label="Jouw lootje">
   <button class="back" type="button" data-go="home">&larr; Naar de startpagina</button>
@@ -354,22 +359,30 @@ fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}
       <h3 id="rvTipsTitle" style="margin-top:18px"></h3>
       <ul class="tips" id="rvTips"></ul>
       <div id="rvNoTips" hidden>
-        <p class="small" style="text-align:center"><strong id="rvNoTipsName"></strong> heeft de tips nog niet gedeeld, of je hebt ze nog niet geplakt. Staat de code in de groepsapp? Plak hier de hele groepschat of alleen de code.</p>
-        <label for="rvPaste" class="sr">Groepschat of code</label>
-        <textarea id="rvPaste" rows="3" placeholder="Plak hier de groepschat of de code (SANTA-IN-…)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-        <p class="err" id="rvPasteErr" role="alert"></p>
-        <button class="btn red full" type="button" id="rvFind">Zoek de tips</button>
+        <p class="small" style="text-align:center"><strong id="rvNoTipsName"></strong> heeft de tips nog niet ingevuld. Zodra dat gebeurd is, verschijnen ze hier vanzelf. Kom gerust later nog eens terug.</p>
+        <button class="btn red full" type="button" id="rvRetry">Controleer opnieuw</button>
+        <details id="rvManual">
+          <summary>Staan de tips in de groepsapp?</summary>
+          <label for="rvPaste" class="sr">Groepschat of code</label>
+          <textarea id="rvPaste" rows="3" placeholder="Plak hier de groepschat of de code (SANTA-IN-…)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <p class="err" id="rvPasteErr" role="alert"></p>
+          <button class="btn ghost ink full" type="button" id="rvFind">Zoek de tips</button>
+        </details>
       </div>
     </div>
     <div class="paper" id="shareCard">
       <div id="shHave">
-        <h3>Deel jouw tips</h3>
-        <p class="small" style="margin:0 0 4px">Stuur je tips naar de groepsapp. Iedereen ziet de code, maar alleen jouw Secret Santa leest wat erin staat. Wie jou getrokken heeft blijft geheim.</p>
-        <div class="codebox" id="shCode"></div>
-        <div class="btnrow">
-          <a class="btn gold full" id="shWa" target="_blank" rel="noopener">Stuur naar de groep (WhatsApp)</a>
-          <button class="btn ghost ink full" type="button" id="shCopy">Kopieer mijn tips-code</button>
-        </div>
+        <h3>Jouw tips</h3>
+        <p class="small" id="shAuto" style="margin:0 0 4px">Je tips worden doorgegeven…</p>
+        <details id="shBackup">
+          <summary>Lukt het niet? Gebruik de groepsapp</summary>
+          <p class="small" style="margin:8px 0 0">Zet deze code in de groepsapp. Iedereen ziet de code, maar alleen jouw Secret Santa leest wat erin staat.</p>
+          <div class="codebox" id="shCode"></div>
+          <div class="btnrow">
+            <a class="btn gold full" id="shWa" target="_blank" rel="noopener">Stuur naar de groep (WhatsApp)</a>
+            <button class="btn ghost ink full" type="button" id="shCopy">Kopieer mijn tips-code</button>
+          </div>
+        </details>
       </div>
       <div id="shNone" hidden>
         <h3>Geef jouw tips door</h3>
@@ -661,17 +674,67 @@ function renderTips(){
     li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6l-6.2 3.9 2-7.1L2 8.8l7.4-.4z"/></svg><span></span>';
     li.lastChild.textContent=t;ul.appendChild(li);});
 }
+/* kleine gratis online opslag (zonder account): alleen de versleutelde tips-code staat erin */
+var KV='https://keyvalue.immanuel.co/api/KeyVal/',KV_APP='hi61x9y9',KV_CH=180,KV_ON=!window.claude;
+function kvKey(n,s){return 'santa26-'+n+'-'+s;}
+function kvGet(k){if(!KV_ON)return Promise.reject(new Error('uit'));
+  return fetch(KV+'GetValue/'+KV_APP+'/'+k).then(function(r){if(!r.ok)throw new Error('http');return r.text();})
+    .then(function(t){var v=JSON.parse(t);return typeof v==='string'?v:'';});}
+function kvSet(k,v){if(!KV_ON)return Promise.reject(new Error('uit'));
+  return fetch(KV+'UpdateValue/'+KV_APP+'/'+k+'/'+v,{method:'POST'}).then(function(r){if(!r.ok)throw new Error('http');});}
+function putReg(name,reg){
+  var parts=[];for(var i=0;i<reg.length;i+=KV_CH)parts.push(reg.slice(i,i+KV_CH));
+  var chain=Promise.resolve();
+  parts.forEach(function(p,i){chain=chain.then(function(){return kvSet(kvKey(name,i),p);});});
+  return chain.then(function(){return kvSet(kvKey(name,'n'),parts.length+'x'+reg.length);});
+}
+function getReg(name){
+  return kvGet(kvKey(name,'n')).then(function(h){
+    var m=/^(\d+)x(\d+)$/.exec(h);if(!m||+m[1]<1||+m[1]>12)return '';
+    var ps=[];for(var i=0;i<+m[1];i++)ps.push(kvGet(kvKey(name,i)));
+    return Promise.all(ps).then(function(a){var reg=a.join('');
+      if(reg.length!==+m[2])return '';
+      var f=findTips('SANTA-IN-'+reg,name);return f?reg:'';});
+  });
+}
+function rememberTips(reg){var lines=lsGet(TIPS_KEY).split('\n').filter(function(l){return l&&l.indexOf(reg)<0;});lines.push('SANTA-IN-'+reg);lsSet(TIPS_KEY,lines.join('\n'));}
+function pullTips(manual){
+  var who=curRec;if(!who)return;
+  getReg(who).then(function(reg){
+    if(who!==curRec)return;
+    if(!reg){if(manual)toast('Nog geen tips van '+who+'. Probeer het later opnieuw.');return;}
+    rememberTips(reg);renderTips();if(manual)toast('Tips gevonden!');
+  }).catch(function(){if(manual)toast('Geen verbinding. Probeer het later opnieuw.');});
+}
+function syncOwn(){
+  var n=curName,el=$('#shAuto'),box=$('#shBackup');
+  if(!myReg||n!==me)return;
+  var done=function(ok){if(n!==curName)return;box.open=!ok;
+    el.textContent=ok?'✓ Je tips zijn doorgegeven. Alleen wie jou getrokken heeft kan ze lezen. Je hoeft niets meer te doen.'
+      :'Automatisch doorgeven lukte niet. Zet de code hieronder in de groepsapp, dan ziet jouw Secret Santa je tips.';};
+  el.textContent='Je tips worden doorgegeven…';
+  getReg(n).catch(function(){return '';}).then(function(r){
+    if(r===myReg)return true;
+    return putReg(n,myReg).then(function(){return getReg(n);}).then(function(r2){return r2===myReg;});
+  }).then(done,function(){done(false);});
+}
+function adoptOwn(){
+  var n=curName;if(myReg||n!==me)return;
+  getReg(n).then(function(reg){if(reg&&!myReg&&n===curName){myReg=reg;lsSet(REG_KEY,reg);renderShare();syncOwn();}}).catch(function(){});
+}
 function renderShare(){
   var has=!!myReg&&curName===me;$('#shHave').hidden=!has;$('#shNone').hidden=has;
   if(has){$('#shCode').textContent='SANTA-IN-'+myReg;$('#shWa').href=waLink(tipsMessage(curName,myReg,pageUrl));}
 }
+setInterval(function(){if(curRec&&!$('#v-reveal').hidden&&!$('#rvResult').hidden&&!findTips(lsGet(TIPS_KEY),curRec))pullTips(false);},20000);
 function showReveal(name){
   var rec=targetOf(name);
   if(!rec){toast('Er ging iets mis met de trekking. Vernieuw de pagina en probeer het nog eens.');return;}
   curName=name;curRec=rec;closeGift();
   $('#rvHello').textContent='Hoi '+name+'!';$('#rvName').textContent=rec;
-  $('#rvPaste').value='';$('#rvPasteErr').textContent='';
+  $('#rvPaste').value='';$('#rvPasteErr').textContent='';$('#rvManual').open=false;
   renderTips();renderShare();go('reveal',false);
+  syncOwn();adoptOwn();pullTips(false);
 }
 function openGift(){
   if(opened||!curRec)return;opened=true;$('#rvTap').hidden=true;
@@ -683,6 +746,7 @@ function openGift(){
 }
 gift.addEventListener('click',openGift);
 $('#rvClose').addEventListener('click',function(){closeGift();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});});
+$('#rvRetry').addEventListener('click',function(){pullTips(true);});
 $('#shCopy').addEventListener('click',function(){copyText(tipsMessage(curName,myReg,pageUrl),'Gekopieerd. Plak het in de groepsapp.');});
 $('#rvFind').addEventListener('click',function(){
   var txt=$('#rvPaste').value,err=$('#rvPasteErr'),r=parseRegs(txt);
