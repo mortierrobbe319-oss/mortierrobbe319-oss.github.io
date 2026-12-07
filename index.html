@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa Lootjes</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Secret Santa 2026">
+<meta property="og:title" content="Secret Santa 2026">
+<meta property="og:description" content="Trek jouw lootje voor 24 december. Richtbudget € 20,-. Meer mag, maar op eigen voorbedachte rade!">
+<meta property="og:url" content="https://mortierrobbe319-oss.github.io/">
+<meta property="og:image" content="https://mortierrobbe319-oss.github.io/thumb.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nostalgische kerstkaart met een besneeuwd dorpje en de tekst Secret Santa, lootjes trekken, 24 december 2026">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Trek jouw lootje voor 24 december. Richtbudget € 20,-. Meer mag, maar op eigen voorbedachte rade!">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23a51d2d'/%3E%3Cpath fill='%23ecbd4b' d='M12 3l2.1 5.6 6 .3-4.7 3.7 1.6 5.8L12 15.2 7 18.4l1.6-5.8L3.9 8.9l6-.3z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: donkergroene kerstnacht, sneeuwwitte papieren kaarten, rood en goud als accent. Eén kolom, mobiel eerst. */
+:root{--night:#0a271e;--pine:#14473a;--berry:#a51d2d;--berry-dark:#7e1320;--gold:#ecbd4b;--snow:#fbf8f1;--ink:#16322a;--mute:#c4d8cd;--mute-ink:#4b625a;
+--font-display:"Mountains of Christmas","Segoe Print","Bradley Hand",cursive;--font-body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--night);color:var(--snow);font:400 1rem/1.5 var(--font-body);overflow-x:hidden;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Sfeer: gloed, sneeuw, lichtjes, confetti -->
+<style>
+.glow{position:fixed;inset:0;z-index:0;background:
+ radial-gradient(120% 55% at 50% -8%,rgba(236,189,75,.20),transparent 60%),
+ radial-gradient(90% 50% at 100% 100%,rgba(165,29,45,.30),transparent 62%),
+ radial-gradient(80% 50% at 0% 78%,rgba(31,110,86,.45),transparent 66%),
+ linear-gradient(180deg,#0f3b2e 0%,#0a271e 100%)}
+#snow,#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow{z-index:1}
+#confetti{z-index:60}
+.lights{position:absolute;top:0;left:0;right:0;height:84px;z-index:5;pointer-events:none}
+.lights svg{display:block;width:100%;height:100%;overflow:visible}
+.lights .wire{fill:none;stroke:#05150f;stroke-width:2.2;stroke-linecap:round}
+.lights .cap{fill:#0b1f18}
+.bulb{animation:twinkle 2.4s ease-in-out infinite;filter:drop-shadow(0 0 5px currentColor)}
+.bulb.b2{animation-duration:3.1s}
+.bulb.b3{animation-duration:1.9s}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.38}}
+</style>
+<div class="glow" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<noscript><p style="position:relative;z-index:9;padding:90px 20px;text-align:center">Zet JavaScript aan om de lootjes te kunnen trekken.</p></noscript>
+
+<main class="app" id="app">
+
+<!-- Kop -->
+<style>
+.app{position:relative;z-index:2;width:min(100%,560px);margin:0 auto;padding:calc(66px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.masthead{text-align:center;padding:6px 0 18px}
+.masthead h1{margin:.05em 0 .12em;font:700 clamp(2.9rem,15vw,4.5rem)/.95 var(--font-display);color:var(--snow);text-shadow:0 2px 0 rgba(0,0,0,.28),0 0 30px rgba(236,189,75,.35);text-wrap:balance}
+.masthead h1 em{font-style:normal;color:var(--gold)}
+.masthead .sub{margin:0 auto;max-width:30ch;color:var(--mute);font-size:1.05rem;text-wrap:balance}
+.masthead .star{width:34px;height:34px;color:var(--gold);filter:drop-shadow(0 0 8px rgba(236,189,75,.8));animation:twinkle 2.6s ease-in-out infinite}
+.masthead.compact{padding-bottom:10px}
+.masthead.compact h1{font-size:clamp(2.1rem,10vw,2.8rem)}
+.masthead.compact .sub,.masthead.compact .star{display:none}
+.view{display:flex;flex-direction:column;gap:18px;animation:rise .5s ease-out both}
+@keyframes rise{from{transform:translateY(12px)}to{transform:none}}
+.back{align-self:flex-start;background:none;border:0;color:var(--gold);font:800 .98rem var(--font-body);padding:8px 4px;cursor:pointer;min-height:44px}
+</style>
+<header class="masthead" id="masthead">
+  <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6l-6.2 3.9 2-7.1L2 8.8l7.4-.4z"/></svg>
+  <h1>Secret <em>Santa</em></h1>
+  <p class="sub">Trek in het geheim een lootje en maak iemand blij.</p>
+</header>
+
+<!-- Knoppen, formulieren en kaarten die alle schermen delen -->
+<style>
+.paper{position:relative;background:var(--snow);color:var(--ink);border-radius:20px;padding:24px 20px 22px;box-shadow:0 20px 40px -18px rgba(0,0,0,.65)}
+.paper::before{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(165,29,45,.26);border-radius:14px;pointer-events:none}
+.paper>*{position:relative}
+.paper h2,.paper h3{font-family:var(--font-display);color:var(--berry-dark);margin:0 0 .3em;line-height:1.05;text-wrap:balance}
+.paper h2{font-size:2.1rem}
+.paper h3{font-size:1.5rem}
+.lead{margin:0 0 16px;color:var(--mute-ink)}
+.small{font-size:.9rem;color:var(--mute-ink);margin:.2em 0 0}
+.btn{appearance:none;border:0;cursor:pointer;font:800 1rem/1.2 var(--font-body);padding:14px 22px;border-radius:999px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:.5em;text-decoration:none;text-align:center;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(2px)}
+.btn.sm{min-height:44px;padding:10px 16px;font-size:.92rem}
+.btn.full{width:100%}
+.gold{background:linear-gradient(180deg,#f7d170,#e0aa30);color:#2a1d02;box-shadow:0 5px 0 #9c7116,0 14px 22px -10px rgba(0,0,0,.6)}
+.red{background:linear-gradient(180deg,#c5293b,#a01c2b);color:var(--snow);box-shadow:0 5px 0 #6a0f1a,0 14px 22px -12px rgba(0,0,0,.5)}
+.ghost{background:rgba(251,248,241,.04);color:var(--snow);box-shadow:inset 0 0 0 2px rgba(251,248,241,.55)}
+.ghost.ink{background:transparent;color:var(--berry-dark);box-shadow:inset 0 0 0 2px rgba(126,19,32,.4)}
+.linkbtn{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--gold);font:800 .98rem var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.paper .linkbtn{color:var(--berry)}
+label,legend{display:block;font-weight:800;margin:0 0 6px;padding:0}
+.hint{font-weight:400;color:var(--mute-ink);font-size:.9rem;margin:0 0 10px}
+.pin{text-align:center;letter-spacing:.45em;font-size:1.7rem!important;font-weight:800!important}
+.shakey{animation:nope .4s}
+@keyframes nope{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+input[type=text],input[type=password],textarea,select{width:100%;font:600 1.05rem/1.3 var(--font-body);color:var(--ink);background:#fff;border:2px solid #cbd7d0;border-radius:12px;padding:12px 14px;min-height:50px}
+textarea{resize:vertical}
+input::placeholder,textarea::placeholder{color:#8a9a93;font-weight:400}
+input:focus,input[type=password]:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(236,189,75,.38)}
+fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}
+.err{margin:12px 0;color:var(--berry);font-weight:800;min-height:1.2em}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--snow);color:var(--ink);font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<!-- Scherm: start -->
+<style>
+.tiles{display:grid;grid-template-columns:.82fr 1.18fr;gap:14px;align-items:stretch}
+.leaf{background:var(--snow);color:var(--ink);border-radius:16px;overflow:hidden;text-align:center;display:flex;flex-direction:column;box-shadow:0 16px 30px -14px rgba(0,0,0,.7)}
+.leaf .top{background:var(--berry);color:var(--snow);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.7rem;padding:7px 4px}
+.leaf .day{font:700 4.6rem/1 var(--font-display);color:var(--berry-dark);padding:10px 0 0}
+.leaf .wd{font-weight:800;font-size:.95rem}
+.leaf .yr{color:var(--mute-ink);font-size:.82rem}
+.leaf .cd{margin:auto 10px 10px;background:var(--pine);color:var(--gold);border-radius:999px;font-weight:800;font-size:.82rem;padding:5px 8px}
+.pricetag{position:relative;background:linear-gradient(160deg,#bb2231,#85121f);border:2px solid rgba(236,189,75,.75);border-radius:16px;padding:30px 14px 16px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:center;box-shadow:0 16px 30px -14px rgba(0,0,0,.7)}
+.pricetag::before{content:"";position:absolute;top:10px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--night);border:2px solid var(--gold)}
+.pricetag .k{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;color:#f6dca0}
+.pricetag .big{font:700 3.3rem/1 var(--font-display);color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.pricetag .fun{font-weight:700;font-size:.95rem;line-height:1.35;text-wrap:balance}
+.actions{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.actions .linkbtn{align-self:center}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1d02;font:800 1rem/34px var(--font-body);text-align:center}
+.rules{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rules li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.rules svg{width:22px;height:22px;color:var(--berry);margin-top:2px}
+.agbtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.foot{text-align:center;color:var(--mute);font-size:.9rem;padding-top:6px}
+</style>
+<section id="v-home" class="view" aria-label="Start">
+  <div class="tiles">
+    <div class="leaf">
+      <div class="top">december</div>
+      <div class="day">24</div>
+      <div class="wd">donderdag</div>
+      <div class="yr">2026</div>
+      <div class="cd" id="countdown">&nbsp;</div>
+    </div>
+    <div class="pricetag">
+      <span class="k">Richtbudget</span>
+      <span class="big">€ 20,-</span>
+      <span class="fun">Meer uitgeven mag, maar volledig op eigen voorbedachte rade!</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn gold full" type="button" data-go="join">Ik doe mee</button>
+    <button class="btn ghost full" type="button" data-go="code">Ik heb een geheime link of code</button>
+    <button class="linkbtn" type="button" data-go="host">Ik ben de organisator</button>
+  </div>
+
+  <div class="paper">
+    <h3>Zo werkt het</h3>
+    <ol class="steps">
+      <li><span>Vul je naam in en geef 3 dingen die je leuk vindt. Je krijgt een inschrijfcode.</span></li>
+      <li><span>Stuur die code naar de organisator. Die trekt de lootjes en stuurt iedereen een geheime link.</span></li>
+      <li><span>Open jouw link, pak het cadeau uit en ontdek voor wie jij iets koopt.</span></li>
+    </ol>
+  </div>
+
+  <div class="paper">
+    <h3>Spelregels</h3>
+    <ul class="rules">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6l-6.2 3.9 2-7.1L2 8.8l7.4-.4z"/></svg><span>Richtbudget <strong>€ 20,-</strong>. Meer mag, op eigen voorbedachte rade!</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6l-6.2 3.9 2-7.1L2 8.8l7.4-.4z"/></svg><span>Hou je lootje geheim tot het uitpakken op 24 december.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6l-6.2 3.9 2-7.1L2 8.8l7.4-.4z"/></svg><span>Laat je inspireren door de 3 tips van je lootje.</span></li>
+    </ul>
+  </div>
+
+  <div class="agenda-slot"></div>
+  <p class="foot">Fijne feestdagen!</p>
+</section>
+
+<!-- Scherm: meedoen -->
+<style>
+.tip{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.tip .num{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#2a1d02;font:800 1rem/36px var(--font-body);text-align:center}
+.codebox{margin:14px 0 0;padding:12px 14px;background:#eef3ef;border:2px dashed rgba(20,71,58,.4);border-radius:12px;font:600 .82rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;max-height:8.2rem;overflow:auto;color:var(--ink);user-select:all}
+.btnrow{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.okmark{width:54px;height:54px;color:var(--pine);margin-bottom:6px}
+</style>
+<section id="v-join" class="view" hidden aria-label="Meedoen">
+  <button class="back" type="button" data-go="home">&larr; Terug</button>
+  <div class="paper">
+    <div id="joinForm">
+      <h2 tabindex="-1">Doe mee</h2>
+      <p class="lead">Vul je naam in en geef 3 dingen die je leuk vindt. Zo weet je Secret Santa waar jij blij van wordt.</p>
+      <form id="jForm" novalidate>
+        <label for="jName">Jouw naam</label>
+        <input type="text" id="jName" maxlength="24" autocomplete="given-name" placeholder="bijv. Lotte">
+        <fieldset>
+          <legend>3 dingen die jij leuk vindt</legend>
+          <p class="hint">Een interesse, hobby of cadeautip. Alle drie zijn verplicht.</p>
+          <div class="tip"><span class="num" aria-hidden="true">1</span><input type="text" id="jTip1" maxlength="60" aria-label="Tip 1" placeholder="bijv. thee en koekjes"></div>
+          <div class="tip"><span class="num" aria-hidden="true">2</span><input type="text" id="jTip2" maxlength="60" aria-label="Tip 2" placeholder="bijv. wandelen in het bos"></div>
+          <div class="tip"><span class="num" aria-hidden="true">3</span><input type="text" id="jTip3" maxlength="60" aria-label="Tip 3" placeholder="bijv. gezelschapsspelletjes"></div>
+        </fieldset>
+        <p class="err" id="jErr" role="alert"></p>
+        <button class="btn red full" type="submit">Maak mijn inschrijfcode</button>
+      </form>
+    </div>
+    <div id="joinDone" hidden>
+      <svg class="okmark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.7 3.7 7.3-8" fill="none" stroke="#fbf8f1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2 id="jDoneTitle" tabindex="-1">Bijna klaar!</h2>
+      <p class="lead">Je doet pas mee als de organisator je code heeft. Stuur hem door via WhatsApp, of kopieer hem en plak hem in een bericht.</p>
+      <div class="codebox" id="jCode"></div>
+      <div class="btnrow">
+        <a class="btn gold full" id="jWa" target="_blank" rel="noopener">Stuur via WhatsApp</a>
+        <button class="btn red full" type="button" id="jCopy">Kopieer mijn code</button>
+        <button class="btn ghost ink full" type="button" id="jEdit">Iets aanpassen</button>
+      </div>
+      <p class="small">Pas je iets aan? Maak een nieuwe code en stuur die opnieuw. De nieuwste telt.</p>
+    </div>
+  </div>
+  <div class="agenda-slot"></div>
+</section>
+
+<!-- Scherm: code of link invoeren -->
+<section id="v-code" class="view" hidden aria-label="Geheime link of code">
+  <button class="back" type="button" data-go="home">&larr; Terug</button>
+  <div class="paper">
+    <h2 tabindex="-1">Trek je lootje</h2>
+    <p class="lead">Plak de geheime link of code die je van de organisator kreeg.</p>
+    <form id="cForm" novalidate>
+      <label for="cInput">Geheime link of code</label>
+      <textarea id="cInput" rows="4" placeholder="Begint met SANTA-LOOT- of is een link met #loot-" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p class="err" id="cErr" role="alert"></p>
+      <button class="btn red full" type="submit">Naar mijn cadeau</button>
+    </form>
+  </div>
+</section>
+
+<!-- Scherm: lootje onthullen -->
+<style>
+.stagebox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.hello{font:700 1.7rem/1.1 var(--font-display);color:var(--snow);margin:0}
+.giftbtn{background:none;border:0;padding:0;cursor:pointer;width:min(72vw,260px);-webkit-tap-highlight-color:transparent}
+.giftsvg{display:block;width:100%;height:auto;overflow:visible}
+.giftbtn .giftsvg{animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.giftbtn.shake .giftsvg{animation:shake .9s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}12%{transform:rotate(-7deg) scale(1.03)}28%{transform:rotate(7deg) scale(1.05)}44%{transform:rotate(-8deg) scale(1.06)}60%{transform:rotate(8deg) scale(1.06)}78%{transform:rotate(-4deg) scale(1.04)}}
+.giftbtn.open .giftsvg{animation:none}
+.giftsvg .lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .85s cubic-bezier(.2,.9,.25,1.25),opacity .6s .2s}
+.giftbtn.open .lid{transform:translate(-30px,-130px) rotate(-26deg);opacity:0}
+.giftsvg .glowin{opacity:0;transition:opacity .7s}
+.giftbtn.open .glowin{opacity:1}
+.tapnote{color:var(--mute);font-weight:700;margin:0}
+.result{display:flex;flex-direction:column;gap:16px}
+.result.show .rname{animation:pop .8s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.rcard{text-align:center}
+.rcard .for{color:var(--mute);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;margin:0}
+.rname{font:700 clamp(2.5rem,14vw,3.9rem)/1 var(--font-display);color:var(--gold);margin:.1em 0 0;text-shadow:0 0 26px rgba(236,189,75,.55),0 3px 0 rgba(0,0,0,.3);overflow-wrap:anywhere}
+.tips{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tips li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;text-align:left;font-weight:700;font-size:1.05rem;background:#eef3ef;border-radius:12px;padding:12px}
+.tips svg{width:26px;height:26px;color:var(--berry)}
+.result.show .tips li{animation:fadeUp .6s ease-out both}
+.result.show .tips li:nth-child(1){animation-delay:.9s}
+.result.show .tips li:nth-child(2){animation-delay:1.25s}
+.result.show .tips li:nth-child(3){animation-delay:1.6s}
+@keyframes fadeUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.budgetline{margin:0;text-align:center;color:var(--mute);font-weight:700}
+.budgetline strong{color:var(--gold)}
+</style>
+<section id="v-reveal" class="view" hidden aria-label="Jouw lootje">
+  <button class="back" type="button" data-go="home">&larr; Naar de startpagina</button>
+  <div class="stagebox">
+    <p class="hello" id="rvHello"></p>
+    <button class="giftbtn" type="button" id="gift" aria-label="Open je cadeau">
+      <svg class="giftsvg" viewBox="0 0 200 215" aria-hidden="true">
+        <defs>
+          <radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset="1" stop-color="#ecbd4b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#b3202f"/><stop offset=".5" stop-color="#cc2c3d"/><stop offset="1" stop-color="#8f1624"/></linearGradient>
+          <linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#d9a22b"/><stop offset=".5" stop-color="#f8d87c"/><stop offset="1" stop-color="#d09a21"/></linearGradient>
+        </defs>
+        <ellipse class="glowin" cx="100" cy="105" rx="98" ry="78" fill="url(#gl)"/>
+        <ellipse cx="100" cy="205" rx="74" ry="8" fill="#000" opacity=".3"/>
+        <rect x="30" y="108" width="140" height="94" rx="8" fill="url(#gb)"/>
+        <ellipse cx="100" cy="109" rx="68" ry="6" fill="#560c17"/>
+        <rect x="89" y="108" width="22" height="94" fill="url(#gr)"/>
+        <g class="lid">
+          <rect x="21" y="80" width="158" height="34" rx="8" fill="url(#gb)"/>
+          <rect x="89" y="80" width="22" height="34" fill="url(#gr)"/>
+          <path d="M100 80 C74 30 36 52 64 80 Z" fill="url(#gr)" stroke="#b07d14" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M100 80 C126 30 164 52 136 80 Z" fill="url(#gr)" stroke="#b07d14" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="100" cy="79" r="10" fill="#f2c85a" stroke="#b07d14" stroke-width="2"/>
+        </g>
+      </svg>
+    </button>
+    <p class="tapnote" id="rvTap">Tik op het cadeau om te ontdekken wie je getrokken hebt.</p>
+  </div>
+
+  <div class="result" id="rvResult" hidden>
+    <div class="paper rcard">
+      <p class="for">Jij maakt blij</p>
+      <p class="rname" id="rvName"></p>
+      <h3 id="rvTipsTitle" style="margin-top:18px"></h3>
+      <ul class="tips" id="rvTips"></ul>
+    </div>
+    <p class="budgetline">Richtbudget <strong>€ 20,-</strong>. Meer mag, op eigen voorbedachte rade!</p>
+    <div class="agenda-slot"></div>
+    <button class="btn ghost full" type="button" id="rvClose">Kijkt er iemand mee? Sluit het cadeau</button>
+  </div>
+</section>
+
+<!-- Scherm: organisator -->
+<style>
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack h3{display:flex;gap:10px;align-items:center;margin-top:12px}
+.stepno{flex:none;width:32px;height:32px;border-radius:50%;background:var(--berry);color:var(--snow);font:800 1rem/32px var(--font-body);text-align:center}
+.status{margin:0;font-weight:800;color:var(--pine)}
+.status.warn{color:var(--berry)}
+.plist,.rows,.chips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plist li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#eef3ef;border-radius:12px;padding:8px 8px 8px 14px}
+.plist .nm{font-weight:800}
+.plist .tp{display:block;font-size:.85rem;color:var(--mute-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist .pb{min-width:0}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--berry);font:800 1.3rem var(--font-body);cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.pair .amp{font-weight:800;color:var(--mute-ink)}
+.chips{flex-direction:row;flex-wrap:wrap}
+.chips li{display:inline-flex;align-items:center;gap:2px;background:#f6e1c1;border-radius:999px;padding:2px 2px 2px 14px;font-weight:800;font-size:.92rem}
+.rows li{display:flex;flex-direction:column;gap:8px;background:#eef3ef;border-radius:12px;padding:12px 14px}
+.rows .nm{font-weight:800;font-size:1.05rem}
+.rows .rb{display:flex;gap:8px;flex-wrap:wrap}
+.rows .rb .btn{flex:1 1 140px}
+.note{background:#fff6dc;border-radius:12px;padding:12px 14px;font-size:.92rem;color:#5b4310;margin:0}
+.overlay{position:fixed;inset:0;z-index:70;background:rgba(6,24,18,.9);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.overlay .box{display:flex;flex-direction:column;gap:14px;align-items:center}
+.overlay .shuf{font:700 clamp(2.4rem,13vw,4rem)/1 var(--font-display);color:var(--gold);min-height:1.1em;text-shadow:0 0 24px rgba(236,189,75,.6);overflow-wrap:anywhere}
+.overlay p{margin:0;color:var(--mute);font-weight:700}
+</style>
+<section id="v-host" class="view" hidden aria-label="Organisator">
+  <button class="back" type="button" data-go="home">&larr; Terug</button>
+  <div class="paper" id="hLock">
+    <h2 tabindex="-1">Organisator</h2>
+    <p class="lead">Dit gedeelte is alleen voor de organisator. Vul de pincode in om verder te gaan.</p>
+    <form id="pinForm" novalidate>
+      <label for="hPin">Pincode</label>
+      <input type="password" id="hPin" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="······" aria-describedby="pinErr">
+      <p class="err" id="pinErr" role="alert"></p>
+      <button class="btn red full" type="submit">Ontgrendel</button>
+    </form>
+  </div>
+  <div class="paper stack" id="hBody" hidden>
+    <h2 tabindex="-1">Organisator</h2>
+    <p class="lead" style="margin:0">Hier trek je de lootjes. Er staat niets op een server: de uitkomst zit alleen in de geheime links die je verstuurt.</p>
+
+    <h3><span class="stepno">1</span>Inschrijvingen verzamelen</h3>
+    <label for="hRaw" class="sr">Inschrijfcodes van de deelnemers</label>
+    <textarea id="hRaw" rows="5" placeholder="Plak hier de codes (SANTA-IN-…). Een hele chat plakken mag ook." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <p class="status" id="hStatus" aria-live="polite"></p>
+    <ul class="plist" id="hList"></ul>
+    <p class="small">Doe je zelf mee? <button class="linkbtn" type="button" data-go="join" style="min-height:0;padding:0">Maak eerst je eigen inschrijving</button> en plak ook jouw code hierboven.</p>
+
+    <h3><span class="stepno">2</span>Wie mogen elkaar niet trekken?</h3>
+    <p class="small" style="margin-top:-6px">Bijvoorbeeld partners. Ze trekken elkaar dan allebei niet.</p>
+    <div class="pair">
+      <select id="hExA" aria-label="Eerste persoon"></select>
+      <span class="amp" aria-hidden="true">&amp;</span>
+      <select id="hExB" aria-label="Tweede persoon"></select>
+    </div>
+    <button class="btn ghost ink" type="button" id="hExAdd">Voeg uitsluiting toe</button>
+    <ul class="chips" id="hChips"></ul>
+
+    <h3><span class="stepno">3</span>Trek de lootjes</h3>
+    <p class="err" id="hErr" role="alert" style="margin:0"></p>
+    <button class="btn red full" type="button" id="hDraw">Trek de lootjes!</button>
+
+    <div id="hOut" hidden class="stack">
+      <h3><span class="stepno">4</span>Stuur de geheime links</h3>
+      <p class="note" id="hStale" hidden>De lijst met deelnemers is veranderd na de trekking. Trek opnieuw zodat iedereen een kloppend lootje krijgt.</p>
+      <div>
+        <label for="hBase">Link van deze pagina (aanbevolen)</label>
+        <p class="hint" id="hBaseHint">Kopieer de link uit de adresbalk van je browser en plak hem hier. Dan krijgt iedereen een rechtstreekse link. Laat je dit leeg, dan krijgen ze een code om te plakken.</p>
+        <input type="text" id="hBase" inputmode="url" placeholder="https://…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p class="small" id="hBaseMsg"></p>
+      </div>
+      <ul class="rows" id="hRows"></ul>
+      <p class="note">Doe je zelf mee? Kopieer jouw eigen bericht en plak de link of code bij &ldquo;Ik heb een geheime link of code&rdquo;. Zo blijft ook jouw lootje een verrassing.</p>
+      <button class="btn ghost ink" type="button" id="hReset">Alles wissen en opnieuw beginnen</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Sjabloon: agenda-knoppen -->
+<template id="tplAgenda">
+  <div class="paper">
+    <h3>Zet het in je agenda</h3>
+    <p class="small" style="margin:0">Donderdag 24 december 2026, met budget en spelregels erin. Het is een afspraak voor de hele dag.</p>
+    <div class="agbtns">
+      <a class="btn red" data-cal="google" target="_blank" rel="noopener">Google Agenda</a>
+      <button class="btn red" type="button" data-cal="ics">Apple Agenda of Outlook-app (.ics)</button>
+      <a class="btn red" data-cal="outlook" target="_blank" rel="noopener">Outlook.com</a>
+    </div>
+  </div>
+</template>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="drawOverlay" hidden>
+  <div class="box"><div class="shuf" id="shuf">&nbsp;</div><p>De lootjes worden gehusseld&hellip;</p></div>
+</div>
+
+<!-- Kernlogica (zonder pagina): coderen, trekken, agenda -->
+<script id="core">
+var ALPHA='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+var EVT={title:'Secret Santa',start:'20261224',end:'20261225',startISO:'2026-12-24',endISO:'2026-12-25',
+  details:'Secret Santa 2026.\nRichtbudget: € 20,-. Meer uitgeven mag, maar volledig op eigen voorbedachte rade!\nPak je cadeautje mooi in en hou je lootje geheim tot het uitpakken.'};
+
+function rnd(n){var lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
+function shuffled(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a;}
+
+function bytesToB62(bytes){var hex='01';for(var i=0;i<bytes.length;i++)hex+=bytes[i].toString(16).padStart(2,'0');
+  var n=BigInt('0x'+hex),s='',B=62n;while(n>0n){s=ALPHA[Number(n%B)]+s;n=n/B;}return s;}
+function b62ToBytes(s){if(!s||s.length>4000)return null;var n=0n;for(var i=0;i<s.length;i++){var k=ALPHA.indexOf(s[i]);if(k<0)return null;n=n*62n+BigInt(k);}
+  var hex=n.toString(16);if(hex.length%2)hex='0'+hex;var out=[];for(var j=0;j<hex.length;j+=2)out.push(parseInt(hex.substr(j,2),16));
+  if(out[0]!==1)return null;return Uint8Array.from(out.slice(1));}
+function chk(d){var a=1,b=0;for(var i=0;i<d.length;i++){a=(a+d[i])%251;b=(b+a)%251;}return [a,b];}
+function prng(seed){var a=(Math.imul(seed+1,2654435761)>>>0)||1;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)&255;};}
+function pack(arr){var data=new TextEncoder().encode(JSON.stringify(arr)),c=chk(data),body=new Uint8Array(data.length+2);
+  body.set(data);body[data.length]=c[0];body[data.length+1]=c[1];
+  var seed=rnd(65536),ks=prng(seed),out=new Uint8Array(body.length+2);out[0]=seed>>8;out[1]=seed&255;
+  for(var i=0;i<body.length;i++)out[i+2]=body[i]^ks();return bytesToB62(out);}
+function unpack(s){var b=b62ToBytes(s);if(!b||b.length<6)return null;var ks=prng((b[0]<<8)|b[1]),body=new Uint8Array(b.length-2);
+  for(var i=0;i<body.length;i++)body[i]=b[i+2]^ks();var data=body.slice(0,body.length-2),c=chk(data);
+  if(c[0]!==body[body.length-2]||c[1]!==body[body.length-1])return null;
+  try{return JSON.parse(new TextDecoder().decode(data));}catch(e){return null;}}
+
+function cleanText(s,max){return Array.from(String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,' ').replace(/\s+/g,' ').trim()).slice(0,max).join('');}
+
+function makeReg(name,tips){return pack(['i',cleanText(name,24),cleanText(tips[0],60),cleanText(tips[1],60),cleanText(tips[2],60),Math.floor(Date.now()/60000)]);}
+function makeLoot(giver,rec){return pack(['l',giver.name,rec.name,rec.tips[0],rec.tips[1],rec.tips[2]]);}
+
+function parseRegs(text){var re=/SANTA-IN-([0-9A-Za-z]+)/g,map=new Map(),bad=0,replaced=[],m;
+  while((m=re.exec(String(text||'')))){var a=unpack(m[1]);
+    if(!a||a[0]!=='i'||a.length!==6||!a.slice(1,5).every(function(x){return typeof x==='string';})){bad++;continue;}
+    var name=cleanText(a[1],24),tips=[a[2],a[3],a[4]].map(function(t){return cleanText(t,60);}),ts=Number(a[5])||0;
+    if(!name||tips.some(function(t){return !t;})){bad++;continue;}
+    var key=name.toLowerCase(),old=map.get(key);
+    if(old){if(old.p===m[1])continue;if(replaced.indexOf(name)<0)replaced.push(name);if(old.ts>ts)continue;}
+    map.set(key,{key:key,name:name,tips:tips,ts:ts,p:m[1]});}
+  return {people:Array.from(map.values()),bad:bad,replaced:replaced};}
+function parseLoot(text){var m=/(?:SANTA-LOOT-|#loot-)([0-9A-Za-z]+)/.exec(String(text||''));if(!m)return null;var a=unpack(m[1]);
+  if(!a||a[0]!=='l'||a.length!==6||!a.slice(1).every(function(x){return typeof x==='string';}))return null;
+  var o={giver:cleanText(a[1],24),rec:cleanText(a[2],24),tips:[a[3],a[4],a[5]].map(function(t){return cleanText(t,60);})};
+  return(o.giver&&o.rec&&o.tips.every(Boolean))?o:null;}
+
+/* perm[i] = index van de ontvanger van deelnemer i. forbidden bevat "i,j" voor verboden paren. */
+function drawLots(n,forbidden){
+  function ok(i,j){return i!==j&&!forbidden.has(i+','+j);}
+  var t,i,perm,good;
+  for(t=0;t<3000;t++){perm=shuffled(range(n));good=true;
+    for(i=0;i<n;i++){if(!ok(i,perm[i])||(n>=4&&t<1500&&perm[perm[i]]===i)){good=false;break;}}
+    if(good)return perm;}
+  var matchR=[],order=[];for(i=0;i<n;i++){matchR.push(-1);order.push(shuffled(range(n)));}
+  function tryK(g,seen){for(var q=0;q<order[g].length;q++){var j=order[g][q];
+    if(ok(g,j)&&!seen[j]){seen[j]=true;if(matchR[j]<0||tryK(matchR[j],seen)){matchR[j]=g;return true;}}}return false;}
+  var givers=shuffled(range(n));
+  for(i=0;i<givers.length;i++){if(!tryK(givers[i],range(n).map(function(){return false;})))return null;}
+  perm=[];for(var j2=0;j2<n;j2++)perm[matchR[j2]]=j2;return perm;}
+
+function normBase(v){v=String(v||'').trim();if(!/^https:\/\/[^\s]+$/i.test(v))return '';return v.replace(/#.*$/,'');}
+function lootMessage(name,p,base){var head='Hoi '+name+'! 🎅 Het Secret Santa-lootje is getrokken. ';
+  if(base)return head+'Open je geheime link, hou hem voor jezelf en ontdek voor wie jij iets koopt (richtbudget € 20,-):\n'+base+'#loot-'+p;
+  return head+'Open de Secret Santa-pagina, kies "Ik heb een geheime link of code" en plak deze code (richtbudget € 20,-):\nSANTA-LOOT-'+p;}
+function regMessage(p){return 'Hoi! Ik doe mee met Secret Santa 🎄 Mijn inschrijfcode:\nSANTA-IN-'+p;}
+
+function icsEsc(s){return s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+function icsFold(line){var enc=new TextEncoder(),out='',cur='',len=0,limit=75;
+  for(var ch of line){var l=enc.encode(ch).length;if(len+l>limit){out+=cur+'\r\n ';cur='';len=0;limit=74;}cur+=ch;len+=l;}return out+cur;}
+function icsText(now){var stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Secret Santa 2026//NL','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+    'UID:secret-santa-'+EVT.start+'@lootjes','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+EVT.start,'DTEND;VALUE=DATE:'+EVT.end,
+    'SUMMARY:'+icsEsc(EVT.title),'DESCRIPTION:'+icsEsc(EVT.details),'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Morgen is het Secret Santa! Is je cadeautje al ingepakt?'),'TRIGGER:-PT15H','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'];
+  return lines.map(icsFold).join('\r\n')+'\r\n';}
+function googleUrl(){return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EVT.title)+'&dates='+EVT.start+'/'+EVT.end+'&details='+encodeURIComponent(EVT.details);}
+function outlookUrl(){return 'https://outlook.live.com/calendar/0/deeplink/compose?path='+encodeURIComponent('/calendar/action/compose')+'&rru=addevent&allday=true&subject='+encodeURIComponent(EVT.title)+'&startdt='+EVT.startISO+'&enddt='+EVT.endISO+'&body='+encodeURIComponent(EVT.details);}
+/* Pincode voor de organisator: alleen de hash staat in de pagina. Een drempel tegen nieuwsgierigen, geen kluis. */
+var PIN_OK='1sn7j4e2qt7';
+function pinHash(s){var h1=0xdeadbeef^0x5a17,h2=0x41c6ce57^0x5a17;for(var i=0,ch;i<s.length;i++){ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return(4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+function pinOk(input){var d=String(input||'').replace(/\D/g,'');return d.length===6&&pinHash('santa26|'+d)===PIN_OK;}
+function daysUntil(now){var t=new Date(2026,11,24),a=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((t-a)/864e5);}
+</script>
+
+<!-- Pagina: ambiance, schermen en knoppen -->
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var COLORS=['#ecbd4b','#e0485a','#3fae7c','#fbf8f1','#f08a3c'];
+
+/* ---------- toast + kopiëren ---------- */
+var toastT;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2600);}
+function copyText(text,okMsg){
+  function fallback(){try{var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);var ok=document.execCommand('copy');document.body.removeChild(ta);return ok;}catch(e){return false;}}
+  var done=function(ok){toast(ok?(okMsg||'Gekopieerd!'):'Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.');};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(fallback());});return;}}catch(e){}
+  done(fallback());
+}
+function waLink(text){return 'https://wa.me/?text='+encodeURIComponent(text);}
+
+/* ---------- sneeuw ---------- */
+(function(){
+  var c=$('#snow'),x=c.getContext('2d'),w=0,h=0,flakes=[],raf=0;
+  function mk(any){var r=1+Math.pow(Math.random(),2)*3.2;return {x:Math.random()*w,y:any?Math.random()*h:-8,r:r,vy:.35+r*.3,sw:Math.random()*6.28,sa:.4+Math.random()*.9,a:.5+Math.random()*.45};}
+  function size(){var d=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+    var n=Math.min(130,Math.round(w*h/9500));while(flakes.length<n)flakes.push(mk(true));flakes.length=n;if(reduced)frame(true);}
+  function frame(still){x.clearRect(0,0,w,h);x.fillStyle='#fff';
+    for(var i=0;i<flakes.length;i++){var f=flakes[i];x.globalAlpha=f.a;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();
+      if(still===true)continue;f.sw+=.012;f.x+=Math.sin(f.sw)*f.sa*.35+.12;f.y+=f.vy;
+      if(f.y>h+6||f.x>w+8){flakes[i]=mk(false);if(f.x>w+8)flakes[i].x=-6;}}
+    x.globalAlpha=1;if(still!==true&&!document.hidden)raf=requestAnimationFrame(frame);}
+  size();addEventListener('resize',size);
+  if(!reduced){frame();document.addEventListener('visibilitychange',function(){if(!document.hidden){cancelAnimationFrame(raf);frame();}});}
+})();
+
+/* ---------- lichtjes ---------- */
+(function(){
+  var box=$('#lights'),tm;
+  function build(){
+    var w=innerWidth,swag=w<420?84:110,count=Math.ceil(w/swag)+1,ns='http://www.w3.org/2000/svg',cols=['#e0485a','#ecbd4b','#3fae7c','#fbf8f1'],k=0;
+    var svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+w+' 84');svg.setAttribute('preserveAspectRatio','none');
+    var d='M-4 6';
+    for(var s=0;s<count;s++){var x0=s*swag-4,x1=x0+swag;d+=' Q'+(x0+swag/2)+' 46 '+x1+' 6';}
+    var wire=document.createElementNS(ns,'path');wire.setAttribute('d',d);wire.setAttribute('class','wire');svg.appendChild(wire);
+    for(s=0;s<count;s++){var a=s*swag-4,b=a+swag,cx=a+swag/2;
+      [.2,.5,.8].forEach(function(t){var px=(1-t)*(1-t)*a+2*(1-t)*t*cx+t*t*b,py=(1-t)*(1-t)*6+2*(1-t)*t*46+t*t*6;
+        var g=document.createElementNS(ns,'g');
+        var cap=document.createElementNS(ns,'rect');cap.setAttribute('x',px-2.5);cap.setAttribute('y',py);cap.setAttribute('width',5);cap.setAttribute('height',5);cap.setAttribute('class','cap');
+        var bu=document.createElementNS(ns,'ellipse');bu.setAttribute('cx',px);bu.setAttribute('cy',py+12);bu.setAttribute('rx',5);bu.setAttribute('ry',7.5);bu.setAttribute('fill','currentColor');
+        bu.style.color=cols[k%4];bu.setAttribute('class','bulb b'+(1+k%3));bu.style.animationDelay=(-(k*0.37)%3).toFixed(2)+'s';k++;
+        g.appendChild(cap);g.appendChild(bu);svg.appendChild(g);});}
+    box.textContent='';box.appendChild(svg);
+  }
+  build();addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(build,200);});
+})();
+
+/* ---------- confetti ---------- */
+var Confetti=(function(){
+  var c=$('#confetti'),x=c.getContext('2d'),w=0,h=0,ps=[],raf=0;
+  function size(){var d=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);}
+  size();addEventListener('resize',size);
+  function add(px,py,n,spread,up){for(var i=0;i<n;i++){var a=Math.random()*6.283,sp=2+Math.random()*spread;
+    ps.push({x:px,y:py,vx:Math.cos(a)*sp*(up?1:.6),vy:(up?-Math.abs(Math.sin(a))*sp-4:Math.sin(a)*sp*.6+1.5),r:Math.random()*6.28,vr:(Math.random()-.5)*.35,
+      w:5+Math.random()*7,h:3+Math.random()*5,col:COLORS[(Math.random()*COLORS.length)|0],round:Math.random()<.25,life:0});}}
+  function tick(){x.clearRect(0,0,w,h);
+    for(var i=ps.length-1;i>=0;i--){var p=ps[i];p.vy+=.28;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;
+      if(p.y>h+20||p.life>420){ps.splice(i,1);continue;}
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=Math.max(0,Math.min(1,(420-p.life)/90));
+      if(p.round){x.beginPath();x.arc(0,0,p.w/2.4,0,6.283);x.fill();}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();}
+    if(ps.length)raf=requestAnimationFrame(tick);else x.clearRect(0,0,w,h);}
+  return {burst:function(px,py){if(reduced)return;add(px,py,150,12,true);setTimeout(function(){for(var i=0;i<80;i++)add(Math.random()*w,-10,1,2,false);},350);cancelAnimationFrame(raf);tick();}};
+})();
+
+/* ---------- agenda ---------- */
+var dl;
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){dl=d||null;},function(){dl=null;});}
+function saveIcs(){
+  var go=function(d){
+    if(!d){toast('Downloaden lukt hier niet. Gebruik Google Agenda of Outlook.com.');return;}
+    d.save({filename:'Secret-Santa-2026.ics',data:icsText(new Date())}).then(function(){toast('Agenda-bestand opgeslagen. Open het om het toe te voegen.');},function(e){if(e&&e.code==='declined')return;toast('Opslaan lukte niet. Gebruik Google Agenda of Outlook.com.');});};
+  if(dl!==undefined){go(dl);return;}
+  if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){dl=d||null;go(dl);},function(){dl=null;go(null);});}
+  else{localDownload('Secret-Santa-2026.ics',icsText(new Date()));toast('Agenda-bestand gedownload. Open het om het toe te voegen.');}
+}
+/* Buiten Claude (gewone hosting): gewoon een bestand downloaden */
+function localDownload(name,text){try{var u=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},1500);}catch(e){toast('Downloaden lukt hier niet. Gebruik Google Agenda of Outlook.com.');}}
+$$('.agenda-slot').forEach(function(slot){var f=$('#tplAgenda').content.cloneNode(true);
+  $('[data-cal=google]',f).href=googleUrl();$('[data-cal=outlook]',f).href=outlookUrl();
+  $('[data-cal=ics]',f).addEventListener('click',saveIcs);slot.appendChild(f);});
+
+/* ---------- navigatie ---------- */
+var current='home';
+function go(view,focus){
+  $$('.view').forEach(function(v){v.hidden=(v.id!=='v-'+view);});
+  $('#masthead').classList.toggle('compact',view!=='home');
+  current=view;window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+  if(view==='join')showJoinForm();
+  if(view==='host')showHost();
+  if(view!=='reveal')closeGift();
+  var h=$$('#v-'+view+' h2').filter(function(el){return !el.closest('[hidden]');})[0];
+  if(focus!==false)setTimeout(function(){try{if(view==='host'&&!unlocked)$('#hPin').focus({preventScroll:true});else if(h)h.focus({preventScroll:true});}catch(e){}},50);
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.getAttribute('data-go'));}});
+
+var cd=daysUntil(new Date());
+$('#countdown').textContent=cd>1?'nog '+cd+' dagen':cd===1?'morgen al!':cd===0?'vandaag!':'was gezellig!';
+
+/* ---------- meedoen ---------- */
+var regP='';
+function showJoinForm(){$('#joinForm').hidden=false;$('#joinDone').hidden=true;$('#jErr').textContent='';}
+$('#jForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=cleanText($('#jName').value,24),tips=[1,2,3].map(function(i){return cleanText($('#jTip'+i).value,60);}),err=$('#jErr');
+  if(!name){err.textContent='Vul eerst je naam in.';$('#jName').focus();return;}
+  for(var i=0;i<3;i++){if(!tips[i]){err.textContent='Vul alle 3 de tips in. Tip '+(i+1)+' ontbreekt nog.';$('#jTip'+(i+1)).focus();return;}}
+  err.textContent='';regP=makeReg(name,tips);
+  $('#jCode').textContent='SANTA-IN-'+regP;
+  $('#jWa').href=waLink(regMessage(regP));
+  $('#jDoneTitle').textContent='Bijna klaar, '+name+'!';
+  $('#joinForm').hidden=true;$('#joinDone').hidden=false;
+  window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});setTimeout(function(){$('#jDoneTitle').focus({preventScroll:true});},50);
+  Confetti.burst(innerWidth/2,innerHeight*.35);
+});
+$('#jCopy').addEventListener('click',function(){copyText(regMessage(regP),'Code gekopieerd. Plak hem in een bericht aan de organisator.');});
+$('#jEdit').addEventListener('click',showJoinForm);
+
+/* ---------- lootje onthullen ---------- */
+var loot=null,opened=false,gift=$('#gift');
+function closeGift(){opened=false;gift.classList.remove('shake','open');$('#rvResult').hidden=true;$('#rvResult').classList.remove('show');$('#rvTap').hidden=false;}
+function showReveal(l){
+  loot=l;closeGift();
+  $('#rvHello').textContent='Hoi '+l.giver+'!';
+  $('#rvName').textContent=l.rec;
+  $('#rvTipsTitle').textContent='Dit vindt '+l.rec+' leuk';
+  var ul=$('#rvTips');ul.textContent='';
+  l.tips.forEach(function(t){var li=document.createElement('li');
+    li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6l-6.2 3.9 2-7.1L2 8.8l7.4-.4z"/></svg><span></span>';
+    li.lastChild.textContent=t;ul.appendChild(li);});
+  go('reveal',false);
+}
+function openGift(){
+  if(opened||!loot)return;opened=true;$('#rvTap').hidden=true;
+  var reveal=function(){gift.classList.remove('shake');gift.classList.add('open');
+    var r=gift.getBoundingClientRect();Confetti.burst(r.left+r.width/2,r.top+r.height*.4);
+    setTimeout(function(){var res=$('#rvResult');res.hidden=false;res.classList.add('show');
+      setTimeout(function(){res.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});},reduced?0:350);},reduced?0:450);};
+  if(reduced)reveal();else{gift.classList.add('shake');setTimeout(reveal,900);}
+}
+gift.addEventListener('click',openGift);
+$('#rvClose').addEventListener('click',function(){closeGift();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});});
+
+$('#cForm').addEventListener('submit',function(e){
+  e.preventDefault();var l=parseLoot($('#cInput').value);
+  if(!l){$('#cErr').textContent='Deze link of code lijkt niet te kloppen. Kopieer hem opnieuw, helemaal tot het einde.';return;}
+  $('#cErr').textContent='';showReveal(l);
+});
+function routeHash(){var h=location.hash||'';if(/^#loot-/.test(h)){var l=parseLoot(h);if(l){showReveal(l);return true;}go('code');$('#cInput').value=h;$('#cErr').textContent='Deze link lijkt niet compleet. Vraag de organisator om hem opnieuw te sturen.';return true;}return false;}
+addEventListener('hashchange',routeHash);
+
+/* ---------- organisator ---------- */
+var KEY='santa26-host',hs={raw:'',removed:[],excl:[],draw:null,base:''},armed={};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&typeof sv==='object')hs={raw:String(sv.raw||''),removed:Array.isArray(sv.removed)?sv.removed:[],excl:Array.isArray(sv.excl)?sv.excl:[],draw:sv.draw||null,base:String(sv.base||'')};}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(hs));}catch(e){}}
+/* Op gewone hosting kent de pagina zijn eigen adres; binnen Claude niet */
+var detectedBase=window.claude?'':normBase(location.href);
+function active(){var r=parseRegs(hs.raw);r.people=r.people.filter(function(p){return hs.removed.indexOf(p.key)<0;});return r;}
+function arm(btn,id,text,armedText,fn){
+  if(armed[id]){clearTimeout(armed[id]);armed[id]=0;btn.textContent=text;fn();return;}
+  btn.textContent=armedText;armed[id]=setTimeout(function(){armed[id]=0;btn.textContent=text;},4000);}
+
+var unlocked=false;
+function showHost(){$('#hLock').hidden=unlocked;$('#hBody').hidden=!unlocked;$('#pinErr').textContent='';if(unlocked)renderHost();else $('#hPin').value='';}
+$('#pinForm').addEventListener('submit',function(e){
+  e.preventDefault();var inp=$('#hPin');
+  if(pinOk(inp.value)){unlocked=true;inp.value='';showHost();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});setTimeout(function(){var h=$('#hBody h2');if(h)h.focus({preventScroll:true});},50);return;}
+  $('#pinErr').textContent='Die pincode klopt niet. Probeer het nog eens.';inp.value='';inp.classList.remove('shakey');void inp.offsetWidth;inp.classList.add('shakey');inp.focus();
+});
+function renderHost(){
+  var r=active(),ppl=r.people,st=$('#hStatus');
+  $('#hRaw').value=hs.raw;
+  var msg=ppl.length?ppl.length+(ppl.length===1?' deelnemer gevonden':' deelnemers gevonden'):'Nog geen deelnemers gevonden';
+  if(ppl.length&&ppl.length<3)msg+='. Je hebt er minstens 3 nodig.';
+  if(r.bad)msg+='. '+r.bad+(r.bad===1?' code kon niet gelezen worden: vraag die persoon om hem opnieuw te kopiëren.':' codes konden niet gelezen worden: vraag die personen om ze opnieuw te kopiëren.');
+  if(r.replaced.length)msg+=' Let op: '+r.replaced.join(', ')+' staat er meer dan één keer in. De nieuwste is gebruikt. Zijn het twee verschillende mensen? Laat een van hen een andere naam kiezen, bijvoorbeeld met een extra letter.';
+  st.textContent=msg;st.classList.toggle('warn',!!(r.bad||r.replaced.length||(ppl.length&&ppl.length<3)));
+  var ul=$('#hList');ul.textContent='';
+  ppl.forEach(function(p){var li=document.createElement('li'),d=document.createElement('div'),n=document.createElement('span'),t=document.createElement('span'),x=document.createElement('button');
+    d.className='pb';n.className='nm';n.textContent=p.name;t.className='tp';t.textContent=p.tips.join(' · ');d.appendChild(n);d.appendChild(t);
+    x.type='button';x.className='x';x.textContent='\u00d7';x.setAttribute('aria-label',p.name+' verwijderen');
+    x.addEventListener('click',function(){if(hs.removed.indexOf(p.key)<0)hs.removed.push(p.key);persist();renderHost();});
+    li.appendChild(d);li.appendChild(x);ul.appendChild(li);});
+  [$('#hExA'),$('#hExB')].forEach(function(sel,k){var v=sel.value;sel.textContent='';
+    ppl.forEach(function(p){var o=document.createElement('option');o.value=p.key;o.textContent=p.name;sel.appendChild(o);});
+    if(v&&ppl.some(function(p){return p.key===v;}))sel.value=v;else if(ppl[k])sel.value=ppl[k].key;});
+  var keys=ppl.map(function(p){return p.key;}),nameOf={};ppl.forEach(function(p){nameOf[p.key]=p.name;});
+  hs.excl=hs.excl.filter(function(e){return keys.indexOf(e[0])>=0&&keys.indexOf(e[1])>=0;});
+  var ch=$('#hChips');ch.textContent='';
+  hs.excl.forEach(function(e,i){var li=document.createElement('li'),s=document.createElement('span'),x=document.createElement('button');
+    s.textContent=nameOf[e[0]]+' & '+nameOf[e[1]];x.type='button';x.className='x';x.textContent='\u00d7';x.style.width='36px';x.style.height='36px';
+    x.setAttribute('aria-label','Uitsluiting '+s.textContent+' verwijderen');
+    x.addEventListener('click',function(){hs.excl.splice(i,1);persist();renderHost();});
+    li.appendChild(s);li.appendChild(x);ch.appendChild(li);});
+  var dr=hs.draw,valid=false;
+  if(dr&&Array.isArray(dr.items)){var dk=dr.items.map(function(i){return i.key;}).sort().join('|');valid=dk===keys.slice().sort().join('|');}
+  $('#hOut').hidden=!dr;$('#hStale').hidden=!dr||valid;
+  $('#hBase').value=hs.base||detectedBase;
+  $('#hBaseHint').textContent=(detectedBase&&!hs.base)?'Automatisch ingevuld met het adres van deze pagina. Dit is de link die iedereen krijgt.':'Kopieer de link uit de adresbalk van je browser en plak hem hier. Dan krijgt iedereen een rechtstreekse link. Laat je dit leeg, dan krijgen ze een code om te plakken.';
+  renderRows();
+}
+function renderRows(){
+  var rows=$('#hRows');rows.textContent='';var dr=hs.draw;if(!dr)return;
+  var base=normBase(hs.base||detectedBase);$('#hBaseMsg').textContent=hs.base&&!base?'Dit lijkt geen volledige link. Hij moet met https:// beginnen.':'';
+  dr.items.forEach(function(it){var li=document.createElement('li'),n=document.createElement('span'),rb=document.createElement('div'),c=document.createElement('button'),a=document.createElement('a');
+    n.className='nm';n.textContent=it.name;rb.className='rb';
+    var text=lootMessage(it.name,it.p,base);
+    c.type='button';c.className='btn red sm';c.textContent='Kopieer bericht';c.addEventListener('click',function(){copyText(text,'Bericht voor '+it.name+' gekopieerd.');});
+    a.className='btn gold sm';a.textContent='WhatsApp';a.target='_blank';a.rel='noopener';a.href=waLink(text);
+    rb.appendChild(c);rb.appendChild(a);li.appendChild(n);li.appendChild(rb);rows.appendChild(li);});
+}
+var rawT;
+$('#hRaw').addEventListener('input',function(){hs.raw=this.value;persist();clearTimeout(rawT);rawT=setTimeout(function(){var f=document.activeElement===$('#hRaw');renderHostKeepFocus(f);},250);});
+function renderHostKeepFocus(f){var s=$('#hRaw').selectionStart,e=$('#hRaw').selectionEnd;renderHost();if(f){$('#hRaw').focus();try{$('#hRaw').setSelectionRange(s,e);}catch(x){}}}
+$('#hExAdd').addEventListener('click',function(){
+  var a=$('#hExA').value,b=$('#hExB').value,err=$('#hErr');
+  if(!a||!b){err.textContent='Voeg eerst deelnemers toe.';return;}
+  if(a===b){err.textContent='Kies twee verschillende personen.';return;}
+  if(hs.excl.some(function(e){return(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a);})){err.textContent='Deze uitsluiting staat er al.';return;}
+  err.textContent='';hs.excl.push([a,b]);persist();renderHost();
+});
+$('#hBase').addEventListener('input',function(){hs.base=this.value.trim();persist();renderRows();});
+$('#hDraw').addEventListener('click',function(){
+  var ppl=active().people,err=$('#hErr');
+  if(ppl.length<3){err.textContent='Je hebt minstens 3 deelnemers nodig.';return;}
+  var idx={};ppl.forEach(function(p,i){idx[p.key]=i;});var forb=new Set();
+  hs.excl.forEach(function(e){forb.add(idx[e[0]]+','+idx[e[1]]);forb.add(idx[e[1]]+','+idx[e[0]]);});
+  var perm=drawLots(ppl.length,forb);
+  if(!perm){err.textContent='Met deze uitsluitingen lukt het niet. Haal er één weg en probeer opnieuw.';return;}
+  err.textContent='';
+  var items=ppl.map(function(g,i){return {key:g.key,name:g.name,p:makeLoot(g,ppl[perm[i]])};});
+  var finish=function(){hs.draw={items:items,at:Date.now()};persist();renderHost();
+    Confetti.burst(innerWidth/2,innerHeight*.4);setTimeout(function(){$('#hOut').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});},200);};
+  if(reduced){finish();return;}
+  var ov=$('#drawOverlay'),sh=$('#shuf'),n=0,iv;ov.hidden=false;
+  iv=setInterval(function(){sh.textContent=ppl[rnd(ppl.length)].name;n++;if(n>=22){clearInterval(iv);setTimeout(function(){ov.hidden=true;finish();},250);}},70);
+});
+$('#hReset').addEventListener('click',function(){var b=this;arm(b,'reset','Alles wissen en opnieuw beginnen','Zeker weten? Alle links vervallen. Tik nog eens.',function(){
+  hs={raw:'',removed:[],excl:[],draw:null,base:hs.base};persist();renderHost();window.scrollTo({top:0});});});
+
+/* ---------- start ---------- */
+if(!routeHash()){go('home',false);}
+})();
+</script>
+</body>
+</html>
