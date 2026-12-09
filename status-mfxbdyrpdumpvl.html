@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#1d3b2a">
+<title>Wie deed mee?</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Georgia,"Times New Roman",serif;background:#1d3b2a;color:#2b2118;min-height:100vh;padding:28px 16px 40px;
+ background-image:repeating-linear-gradient(90deg,rgba(155,28,44,.16) 0 14px,transparent 14px 44px),repeating-linear-gradient(0deg,rgba(155,28,44,.16) 0 14px,transparent 14px 44px)}
+.card{max-width:440px;margin:0 auto;background:#f6efdd;border:3px double #b8903a;border-radius:6px;padding:26px 22px 24px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+h1{margin:0 0 4px;text-align:center;font-size:1.7rem;letter-spacing:.04em;color:#1d3b2a}
+.sub{margin:0 0 18px;text-align:center;font-size:.95rem;color:#6b5a45;font-style:italic}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:1.2rem;letter-spacing:.3em;text-align:center;padding:12px;border:2px solid #b8903a;border-radius:4px;background:#fffaf0}
+button{font:inherit;cursor:pointer;width:100%;margin-top:12px;padding:13px;border:0;border-radius:4px;background:#9b1c2c;color:#fff;font-weight:700;font-size:1.05rem;letter-spacing:.04em}
+button.ghost{background:transparent;color:#1d3b2a;border:2px solid #1d3b2a}
+.err{color:#9b1c2c;min-height:1.3em;margin:8px 0 0;font-size:.95rem;text-align:center}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;justify-content:space-between;padding:13px 4px;border-bottom:1px solid rgba(184,144,58,.45);font-size:1.2rem}
+li:last-child{border-bottom:0}
+.tag{font-size:.95rem;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.ok{background:#1d3b2a;color:#f6efdd}
+.no{background:#e8dcc0;color:#6b5a45}
+.q{background:#f3d9a4;color:#7a4a00}
+.sum{text-align:center;font-size:1.1rem;margin:0 0 10px;font-weight:700}
+.small{font-size:.85rem;color:#6b5a45;text-align:center;margin:14px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Wie deed mee?</h1>
+  <p class="sub">Alleen voor de organisator</p>
+  <form id="gate" novalidate>
+    <label for="pin">Pincode</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Pincode">
+    <p class="err" id="gerr" role="alert"></p>
+    <button type="submit">Openen</button>
+  </form>
+  <div id="board" hidden>
+    <p class="sum" id="sum">Bezig met lezen…</p>
+    <ul id="list"></ul>
+    <button type="button" id="again" class="ghost">Vernieuwen</button>
+    <p class="small" id="when"></p>
+    <p class="small">Je ziet alleen wie klaar is. De tips zelf en wie wie getrokken heeft zie je hier niet.</p>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var PEOPLE=['Robbe','Wout','Kathy','Guy','Alice','Francis'];
+var HASH='fbca5f04ee70e92af84a3b155adb7f871a944dcaaa60866d07b92971059d827e';
+var KV='https://keyvalue.immanuel.co/api/KeyVal/GetValue/hi61x9y9/';
+function $(s){return document.querySelector(s);}
+function sha(t){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
+  return Promise.resolve('');
+}
+function retry(fn,n){return fn().catch(function(e){if(n<=0)throw e;return new Promise(function(r){setTimeout(r,450);}).then(function(){return retry(fn,n-1);});});}
+function read(name){
+  return retry(function(){return fetch(KV+'santa26-'+name+'-n?t='+Date.now()).then(function(r){if(!r.ok)throw new Error('http');return r.text();});},3)
+    .then(function(t){var v=JSON.parse(t);return typeof v==='string'?v:'';});
+}
+var busy=false;
+function load(){
+  if(busy)return;busy=true;$('#again').disabled=true;$('#sum').textContent='Bezig met lezen\u2026';
+  Promise.all(PEOPLE.map(function(n){return read(n).then(function(v){return {n:n,s:/^[1-9][0-9]*x[0-9]+$/.test(v)?'ok':'no'};},function(){return {n:n,s:'q'};});}))
+  .then(function(rs){
+    var ul=$('#list');ul.textContent='';var ok=0,q=0;
+    rs.forEach(function(r){
+      if(r.s==='ok')ok++;if(r.s==='q')q++;
+      var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+      a.textContent=r.n;b.className='tag '+r.s;
+      b.textContent=r.s==='ok'?'\u2713 Ingevuld':(r.s==='no'?'Nog niet':'Kon niet lezen');
+      li.appendChild(a);li.appendChild(b);ul.appendChild(li);
+    });
+    $('#sum').textContent=ok+' van '+PEOPLE.length+' ingevuld'+(q?' ('+q+' niet gelezen)':'');
+    var d=new Date();$('#when').textContent='Bijgewerkt om '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  }).then(function(){busy=false;$('#again').disabled=false;},function(){busy=false;$('#again').disabled=false;$('#sum').textContent='Lezen is mislukt. Probeer het zo opnieuw.';});
+}
+function open(){$('#gate').hidden=true;$('#board').hidden=false;try{sessionStorage.setItem('santa26-status','1');}catch(e){}load();}
+$('#gate').addEventListener('submit',function(e){
+  e.preventDefault();
+  sha('santa26|'+$('#pin').value.trim()).then(function(h){
+    if(h&&h===HASH){$('#gerr').textContent='';open();}
+    else{$('#gerr').textContent='Die pincode klopt niet.';$('#pin').value='';$('#pin').focus();}
+  });
+});
+$('#again').addEventListener('click',load);
+setInterval(function(){if(!$('#board').hidden&&!document.hidden)load();},45000);
+try{if(sessionStorage.getItem('santa26-status')==='1')open();}catch(e){}
+})();
+</script>
+</body>
+</html>
